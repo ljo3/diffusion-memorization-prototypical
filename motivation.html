@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Why This Paper Exists</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', serif; background: #f5f2eb; color: #1a1a1a; padding: 40px 20px; }
+  h1 { text-align: center; font-size: 1.5rem; font-weight: normal; color: #444; margin-bottom: 6px; }
+  .subtitle { text-align: center; font-size: 0.85rem; color: #888; margin-bottom: 48px; }
+  .flow { display: flex; flex-direction: column; gap: 0; max-width: 820px; margin: 0 auto; }
+
+  /* ── Cards ── */
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 28px 32px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    position: relative;
+  }
+  .card .tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .card h2 { font-size: 1.1rem; margin-bottom: 10px; }
+  .card p  { font-size: 0.92rem; line-height: 1.65; color: #444; }
+
+  /* ── Tag colours ── */
+  .problem  .tag { background: #fde8e8; color: #b52e2e; }
+  .gap      .tag { background: #fff3cd; color: #856404; }
+  .debate   .tag { background: #e8f0fe; color: #2851a3; }
+  .answer   .tag { background: #e6f4ea; color: #1a7340; }
+  .stakes   .tag { background: #f3e8ff; color: #6b21a8; }
+
+  /* ── Connector arrow ── */
+  .arrow {
+    display: flex;
+    justify-content: center;
+    padding: 6px 0;
+    font-size: 1.4rem;
+    color: #bbb;
+  }
+
+  /* ── Hypothesis split ── */
+  .hyp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .hyp { border-radius: 8px; padding: 16px 20px; font-size: 0.88rem; line-height: 1.6; }
+  .hyp-wrong  { background: #fff0f0; border-left: 4px solid #e07070; }
+  .hyp-right  { background: #f0faf2; border-left: 4px solid #4caf7d; }
+  .hyp .label { font-weight: bold; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+  .hyp-wrong  .label { color: #b52e2e; }
+  .hyp-right  .label { color: #1a7340; }
+
+  /* ── Mini slop illustration ── */
+  .slop-row { display: flex; gap: 12px; margin-top: 16px; }
+  .slop-box {
+    flex: 1; border-radius: 8px; padding: 12px 14px;
+    font-size: 0.82rem; line-height: 1.55; text-align: center;
+  }
+  .slop-generic { background: #f0f0f0; border: 2px solid #ccc; color: #555; }
+  .slop-unique  { background: #fff; border: 2px dashed #aaa; color: #888; }
+  .slop-box .icon { font-size: 1.6rem; display: block; margin-bottom: 6px; }
+
+  /* ── Why it matters bar ── */
+  .stakes ul { margin-top: 12px; padding-left: 20px; }
+  .stakes li { font-size: 0.9rem; line-height: 1.7; color: #444; }
+
+  /* ── Contribution highlight ── */
+  .answer .highlight {
+    background: #d4edda; border-radius: 6px;
+    padding: 14px 18px; margin-top: 14px;
+    font-size: 0.9rem; line-height: 1.6; color: #1a4a2e;
+    border-left: 4px solid #4caf7d;
+  }
+  .answer .highlight strong { color: #1a4a2e; }
+
+  @media (max-width: 560px) { .hyp-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>Why Does This Paper Exist?</h1>
+<p class="subtitle">Diffusion Models Preferentially Memorize Prototypical Examples — Aparicio Rodriguez et al., ICML 2026</p>
+
+<div class="flow">
+
+  <!-- 1. The problem -->
+  <div class="card problem">
+    <span class="tag">The Problem</span>
+    <h2>Generative models memorize their training data</h2>
+    <p>
+      Diffusion models — the engines behind modern image generators — can reproduce training
+      images verbatim. This creates <strong>copyright liability</strong> (generating copyrighted artwork),
+      <strong>privacy risks</strong> (leaking private faces or medical images), and a creativity ceiling:
+      models that regurgitate training data cannot truly generalize beyond it.
+    </p>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- 2. The gap -->
+  <div class="card gap">
+    <span class="tag">The Open Question</span>
+    <h2>Which examples are memorized — and when?</h2>
+    <p>
+      Training decisions (dataset curation, early stopping, model size) are made at the
+      <em>dataset level</em>, not the sample level. So the key practical question is:
+      <strong>do certain kinds of data invite memorization more than others?</strong>
+      The literature offered two competing intuitions.
+    </p>
+    <div class="hyp-row" style="margin-top:18px;">
+      <div class="hyp hyp-wrong">
+        <div class="label">❌ Hypothesis 1 — prior belief</div>
+        Rare / outlier examples are memorized <strong>first</strong>. They dominate the loss
+        because the model can't generalize them, so gradient updates encode them directly.
+      </div>
+      <div class="hyp hyp-right">
+        <div class="label">✅ Hypothesis 2 — this paper's claim</div>
+        Common / prototypical examples are memorized <strong>first</strong>. Shared features
+        receive consistent gradient signals across many samples, making them easier to copy.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- 3. Why it was hard to test -->
+  <div class="card debate">
+    <span class="tag">Why Nobody Had Settled This</span>
+    <h2>Real data makes the question slippery</h2>
+    <p>
+      In natural images or text, "rarity" is hard to define and measure. Prior work focused
+      on <em>whole-sample</em> memorization (exact copies), ignoring <strong>partial memorization</strong>
+      — where a model reproduces common sub-features before reproducing any full image.
+      Without a controlled data-generating process, the two hypotheses were nearly impossible to disentangle.
+    </p>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- 4. The answer / contribution -->
+  <div class="card answer">
+    <span class="tag">The Contribution</span>
+    <h2>Synthetic hierarchical data + a new metric = a clean answer</h2>
+    <p>
+      The authors use the <strong>Random Hierarchy Model (RHM)</strong>, a synthetic data generator
+      that mimics the compositional structure of natural images (parts → sub-parts → pixels)
+      with <em>controllable rarity</em> via a Zipf distribution. This lets them isolate rarity
+      from all other confounders. They also introduce a partial-memorization estimator λ that
+      detects when sub-features are being overproduced — before any full sample is copied.
+    </p>
+    <div class="highlight">
+      <strong>Finding:</strong> Common examples are memorized first — even in fully deduplicated datasets.
+      Memorization proceeds in stages: frequent sub-features are absorbed first, then full samples.
+      Fat-tailed (more diverse) datasets delay memorization. Stopping training early lands the model
+      in a <em>partial memorization</em> regime where it overproduces common features — i.e., outputs "slop."
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- 5. Why it matters -->
+  <div class="card stakes">
+    <span class="tag">Why It Matters</span>
+    <h2>Practical consequences for everyone building with diffusion models</h2>
+    <ul>
+      <li><strong>Deduplication is not enough.</strong> Removing duplicates doesn't prevent memorization of common sub-features.</li>
+      <li><strong>Early stopping is a double-edged sword.</strong> It can prevent full memorization but still produce "slop" — bland, generic outputs that overrepresent the most common training patterns.</li>
+      <li><strong>Dataset diversity matters more than size.</strong> Fat-tailed, diverse datasets are structurally harder for models to memorize — a design principle for safer training.</li>
+      <li><strong>"Slop" has a mechanistic explanation.</strong> The cultural phenomenon of AI-generated blandness is a direct consequence of the memorization order — common features win.</li>
+    </ul>
+    <div class="slop-row">
+      <div class="slop-box slop-generic">
+        <span class="icon">🖼️</span>
+        <strong>Prototypical output</strong><br>
+        Common sub-features memorized early → overrepresented → generic "slop"
+      </div>
+      <div class="slop-box slop-unique">
+        <span class="icon">✦</span>
+        <strong>Atypical output</strong><br>
+        Rare features memorized late or never → underrepresented → creative novelty
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
